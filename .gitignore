@@ -1,0 +1,8 @@
+﻿# 编译产物（只放 Release）
+*.exe
+*.zip
+
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store

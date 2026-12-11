@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASS 取色器 · Aegisub 颜色代码</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5f6d'/%3E%3Cstop offset='.5' stop-color='%2347e0a0'/%3E%3Cstop offset='1' stop-color='%234da3ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0e1015; --card:#171b22; --card2:#1d222b; --line:#272e3a;
+    --txt:#e8ebf1; --muted:#8b95a7; --accent:#4da3ff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; padding:14px 12px;
+    background:radial-gradient(1100px 520px at 18% -12%, #1c2637 0%, transparent 62%), var(--bg);
+    color:var(--txt);
+    font:14px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    display:flex;
+  }
+  .app{width:100%; max-width:700px; margin:auto}
+  header{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:9px}
+  .logo{width:30px;height:30px;border-radius:9px;flex:none;
+    background:conic-gradient(from 210deg,#ff5f6d,#ffc371,#47e0a0,#4da3ff,#c56bff,#ff5f6d);
+    box-shadow:0 0 0 1px #ffffff1a, 0 8px 22px -8px #4da3ff88}
+  h1{font-size:16px;margin:0;letter-spacing:.3px}
+  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .switch{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+  .switch input{position:absolute;opacity:0;width:0;height:0}
+  .switch i{width:32px;height:18px;border-radius:18px;background:#2a3140;position:relative;transition:.18s;flex:none;display:block}
+  .switch i::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#8b95a7;transition:.18s}
+  .switch input:checked + i{background:#1f4f86}
+  .switch input:checked + i::after{left:17px;background:var(--accent)}
+  .switch input:focus-visible + i{box-shadow:0 0 0 3px #4da3ff44}
+
+  main{display:grid;grid-template-columns:minmax(0,294px) minmax(0,1fr);gap:12px;align-items:start}
+  @media (max-width:700px){ main{grid-template-columns:1fr} body{padding:12px 10px} }
+
+  .card{background:linear-gradient(180deg,#1a1f27,#151920);border:1px solid var(--line);
+    border-radius:12px;padding:10px;box-shadow:0 12px 34px -22px #000}
+  .picker-card{display:flex;flex-direction:column;align-items:center;padding:10px}
+  #wheel{display:block;width:274px;max-width:100%;height:auto;touch-action:none;cursor:crosshair}
+
+  .col{display:flex;flex-direction:column;gap:10px;min-width:0}
+
+  .main-card{display:flex;flex-direction:column;gap:10px}
+  .preview-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .ass-block{border-top:1px solid var(--line);padding-top:8px}
+  .hsl-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+    border-top:1px solid var(--line);padding-top:9px}
+  .hsl-cell{padding:2px 7px 4px;border-radius:9px;transition:background .12s}
+  .hsl-cell:hover{background:#ffffff08}
+  .hsl-k{display:flex;align-items:baseline;gap:5px;font-size:11px;color:var(--muted);letter-spacing:.3px}
+  .hsl-k b{font-size:11px;font-weight:600;color:#aab4c4}
+  .hsl-num{display:block;width:100%;margin-top:2px;background:transparent;border:0;
+    border-bottom:1px dashed #313a49;padding:0 0 2px;color:var(--txt);
+    font:600 19px/1.15 ui-monospace,Consolas,"Cascadia Mono",monospace;
+    letter-spacing:1px;outline:none;cursor:ns-resize;border-radius:0;font-variant-numeric:tabular-nums;
+    touch-action:none}
+  .hsl-num:hover{border-bottom-color:#4a5568}
+  .hsl-num:focus{cursor:text;border-bottom-color:var(--accent)}
+  .hsl-num.scrubbing{cursor:ns-resize;user-select:none;border-bottom-color:var(--accent)}
+  @media (max-width:560px){
+    .btn.primary{flex:1 1 100%;justify-content:center}
+  }
+  .swatch{width:54px;height:54px;border-radius:12px;flex:none;
+    box-shadow:inset 0 0 0 1px #ffffff26, 0 8px 20px -10px #000;transition:background .12s}
+  .pv-text{flex:1;min-width:0}
+  .pv-hex{font:600 19px/1.25 ui-monospace,Consolas,"Cascadia Mono",monospace;letter-spacing:.4px}
+  .pv-sub{font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn{border:0;border-radius:10px;cursor:pointer;font:inherit}
+  .btn.primary{background:linear-gradient(180deg,#57abff,#2f7fe0);color:#05121f;font-weight:700;
+    padding:10px 14px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+    box-shadow:0 10px 24px -12px #4da3ff;transition:.15s}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.primary:active{transform:translateY(1px)}
+  .btn.primary svg{width:16px;height:16px;flex:none}
+  .btn.ghost{background:#1d222b;border:1px solid var(--line);color:var(--muted);
+    padding:7px 13px;font-size:12.5px;transition:.15s}
+  .btn.ghost:hover{color:var(--txt);border-color:#3a4456}
+
+  .rows{display:flex;flex-direction:column;gap:4px;margin:0 0 8px}
+  .code-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:10px;
+    background:transparent;border:1px solid transparent;border-radius:9px;padding:9px 10px;
+    cursor:pointer;text-align:left;color:inherit;font:inherit;transition:.12s;width:100%}
+  .code-row:hover{background:#ffffff08;border-color:#2c3442}
+  .code-row .lbl{font-size:12px;color:var(--muted);white-space:nowrap}
+  .code-row .lbl em{font-style:normal;opacity:.5;font-size:10.5px;margin-left:3px}
+  .code-row code{font:13.5px ui-monospace,Consolas,"Cascadia Mono",monospace;color:#dfe6f2;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .code-row .cp{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:3px 7px}
+  .code-row:hover .cp{color:var(--txt);border-color:#3a4456}
+  .code-row.flash{background:#4da3ff22;border-color:#4da3ff66}
+
+  #hexInput{width:100%;background:#12161d;border:1px solid var(--line);border-radius:8px;
+    padding:8px 10px;color:var(--txt);font:12.5px ui-monospace,Consolas,monospace;outline:none}
+  #hexInput:focus{border-color:#3a6ea8;box-shadow:0 0 0 3px #4da3ff22}
+  #hexInput::placeholder{color:#5d6676}
+
+  .modal{position:fixed;inset:0;background:#05070bcc;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px}
+  .modal[hidden]{display:none}
+  .modal-box{width:100%;max-width:470px;max-height:92vh;min-height:0;overflow:auto;
+    background:linear-gradient(180deg,#1d222b,#171b22);border:1px solid #303845;border-radius:14px;
+    padding:14px 18px;box-shadow:0 30px 70px -30px #000}
+  .modal-box h2{margin:0 0 2px;font-size:14.5px}
+  .modal-box h2 span{color:var(--muted);font-weight:400;font-size:11px;margin-left:8px}
+  .modal-lede{margin:0;font-size:12px;color:#98a2b2}
+  .modal-box dt{font-size:11.5px;color:#aab4c4;font-weight:600;margin:10px 0 2px}
+  .modal-box dd{margin:0;font-size:12px;color:#98a2b2;line-height:1.65}
+  .modal-box code{color:#cdd6e3;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+  .modal-actions{display:flex;justify-content:flex-end;margin-top:12px}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);
+    background:#1f2836;border:1px solid #33415a;color:#e8ebf1;padding:10px 16px;border-radius:11px;
+    font-size:13px;opacity:0;pointer-events:none;transition:.22s;box-shadow:0 14px 34px -14px #000;z-index:9;
+    max-width:86vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>ASS 取色器</h1>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="switch" title="吸色后自动写入剪贴板">
+        <input type="checkbox" id="autoCopy" checked>
+        <i aria-hidden="true"></i>
+        自动复制
+      </label>
+      <button class="btn ghost" type="button" id="aboutBtn">关于</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card picker-card">
+      <canvas id="wheel" width="274" height="210"
+              aria-label="颜色方块：横轴饱和度，纵轴明度；右侧竖条为色相"></canvas>
+    </section>
+
+    <section class="col">
+      <div class="card main-card">
+        <div class="preview-top">
+          <div class="swatch" id="swatch" aria-hidden="true"></div>
+          <div class="pv-text">
+            <div class="pv-hex" id="pvHex">#000000</div>
+            <div class="pv-sub" id="pvSub">rgb(0, 0, 0)</div>
+          </div>
+          <button class="btn primary" id="pickBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4.5a2.12 2.12 0 0 1 3 3L9 16l-4 1 1-4Z"/><path d="M13 6l5 5"/>
+            </svg>
+            吸管取色
+          </button>
+        </div>
+        <div class="hsl-row">
+          <div class="hsl-cell">
+            <span class="hsl-k">色相 <b>H</b></span>
+            <input class="hsl-num" id="hueInput" type="text" inputmode="numeric" maxlength="3" value="0"
+                   autocomplete="off" spellcheck="false" aria-label="色相 0 到 359"
+                   title="点击输入，或按住上下拖动调整">
+          </div>
+          <div class="hsl-cell">
+            <span class="hsl-k">饱和度 <b>S</b></span>
+            <input class="hsl-num" id="satInput" type="text" inputmode="numeric" maxlength="3" value="0"
+                   autocomplete="off" spellcheck="false" aria-label="饱和度 0 到 100"
+                   title="点击输入，或按住上下拖动调整">
+          </div>
+          <div class="hsl-cell">
+            <span class="hsl-k">明度 <b>V</b></span>
+            <input class="hsl-num" id="valInput" type="text" inputmode="numeric" maxlength="3" value="0"
+                   autocomplete="off" spellcheck="false" aria-label="明度 0 到 100"
+                   title="点击输入，或按住上下拖动调整">
+          </div>
+        </div>
+        <div class="ass-block">
+          <div class="rows" id="rows">
+            <button class="code-row" type="button" data-fmt="ass">
+              <span class="lbl">ASS</span><code class="val" id="assVal">—</code><span class="cp">复制</span>
+            </button>
+          </div>
+          <input id="hexInput" spellcheck="false" autocomplete="off"
+                 placeholder="粘贴色值：#RRGGBB / &amp;HBBGGRR / rgb(…)">
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="about" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle">关于 <span>v1.4 · 离线单文件</span></h2>
+    <p class="modal-lede">屏幕吸色 → ASS 代码 → 自动复制。（吸管需 Chrome / Edge 95+，可跨软件取色）</p>
+    <dl>
+      <dt>颜色格式</dt>
+      <dd>ASS 颜色是 <b>BGR</b> 顺序（不是 RGB），已自动转换。ASS 栏给 6 位 <code>BBGGRR</code>；
+        行内标签 = <code>&amp;H</code> + 这 6 位 + <code>&amp;</code>，例如 <code>&amp;HFFA957&amp;</code>。
+        透明度用 <code>\1a&amp;HAA&amp;</code> 单独控制，<code>00</code> 不透明。</dd>
+      <dt>快捷键</dt>
+      <dd><code>S</code> 吸管　<code>C</code> 复制 ASS 代码　<code>Ctrl+V</code> 粘贴色值</dd>
+      <dt>数据</dt>
+      <dd>设置存在浏览器本地；便携版在 <code>%LOCALAPPDATA%\ASSColorPicker</code>，删掉即恢复默认。</dd>
+    </dl>
+    <div class="modal-actions">
+      <button class="btn ghost" type="button" id="aboutClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 几何常量 ---------- */
+  var SQW = 240, SQH = 210, GAP = 16, BARW = 18;
+  var BARX = SQW + GAP, W = BARX + BARW, H = SQH;
+  var DPR = 1;
+
+  var canvas = document.getElementById('wheel');
+  var ctx = canvas.getContext('2d');
+  var hueBar = null;
+  var dragging = null;
+
+  /* ---------- 状态 ---------- */
+  var cur = { h: 210.7, s: 66, v: 100, r: 87, g: 169, b: 255 };
+  var LS_CFG = 'ass-picker-cfg-v1';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {
+    swatch: $('swatch'), pvHex: $('pvHex'), pvSub: $('pvSub'),
+    pickBtn: $('pickBtn'), autoCopy: $('autoCopy'), assVal: $('assVal'),
+    hexInput: $('hexInput'), rows: $('rows'), toast: $('toast'),
+    hueInput: $('hueInput'), satInput: $('satInput'), valInput: $('valInput'),
+    aboutBtn: $('aboutBtn'), about: $('about'), aboutClose: $('aboutClose')
+  };
+
+  /* ---------- 颜色换算 ---------- */
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function clamp255(v) { return clamp(Math.round(v), 0, 255); }
+  function hex2(v) { return clamp255(v).toString(16).toUpperCase(); }
+  function pad2(v) { var s = hex2(v); return s.length < 2 ? '0' + s : s; }
+
+  function hsvToRgb(h, s, v) {
+    h = ((h % 360) + 360) % 360;
+    var c = v * s;
+    var x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    var m = v - c, r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return [clamp255((r + m) * 255), clamp255((g + m) * 255), clamp255((b + m) * 255)];
+  }
+
+  function rgbToHsv(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, h = 0;
+    if (d > 1e-9) {
+      if (max === r) h = ((g - b) / d) % 6;
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    return [h, max > 1e-9 ? d / max : 0, max];
+  }
+
+  /* ---------- 输出 ---------- */
+  function assCode(r, g, b) {
+    return 'H' + pad2(b) + pad2(g) + pad2(r);
+  }
+
+  /* ---------- 解析任意色值 ---------- */
+  function parseAny(input) {
+    if (input == null) return null;
+    var s = String(input).trim();
+    if (!s) return null;
+    var m;
+
+    // &HAABBGGRR  或  &HBBGGRR&
+    m = s.match(/^&?H([0-9a-f]{8})&?$/i);
+    if (m) {
+      var v8 = m[1];
+      return { r: parseInt(v8.slice(6, 8), 16), g: parseInt(v8.slice(4, 6), 16), b: parseInt(v8.slice(2, 4), 16) };
+    }
+    m = s.match(/^&?H([0-9a-f]{6})&?$/i);
+    if (m) {
+      var v6 = m[1];
+      return { r: parseInt(v6.slice(4, 6), 16), g: parseInt(v6.slice(2, 4), 16), b: parseInt(v6.slice(0, 2), 16) };
+    }
+    // #RRGGBBAA
+    m = s.match(/^#([0-9a-f]{8})$/i);
+    if (m) {
+      var h8 = m[1];
+      return { r: parseInt(h8.slice(0, 2), 16), g: parseInt(h8.slice(2, 4), 16), b: parseInt(h8.slice(4, 6), 16) };
+    }
+    // #RRGGBB / RRGGBB
+    m = s.match(/^#?([0-9a-f]{6})$/i);
+    if (m) {
+      var h6 = m[1];
+      return { r: parseInt(h6.slice(0, 2), 16), g: parseInt(h6.slice(2, 4), 16), b: parseInt(h6.slice(4, 6), 16) };
+    }
+    // #RGB
+    m = s.match(/^#([0-9a-f]{3})$/i);
+    if (m) {
+      var h3 = m[1];
+      return {
+        r: parseInt(h3[0] + h3[0], 16),
+        g: parseInt(h3[1] + h3[1], 16),
+        b: parseInt(h3[2] + h3[2], 16)
+      };
+    }
+    // rgb(r, g, b)
+    m = s.match(/^rgba?\(\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})/i);
+    if (m) return { r: clamp255(+m[1]), g: clamp255(+m[2]), b: clamp255(+m[3]) };
+    // 18, 52, 86
+    m = s.match(/^(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})$/);
+    if (m) return { r: clamp255(+m[1]), g: clamp255(+m[2]), b: clamp255(+m[3]) };
+
+    return null;
+  }
+
+  /* ---------- 设色 ----------
+     HSV 是唯一的状态源：只改一个分量时，另外两个分量原样保留，
+     不会因为 RGB 取整而互相牵连。 */
+  function applyHSV(h, sPct, vPct, opts) {
+    cur.h = ((h % 360) + 360) % 360;
+    cur.s = clamp(sPct, 0, 100);
+    cur.v = clamp(vPct, 0, 100);
+    var rgb = hsvToRgb(cur.h, cur.s / 100, cur.v / 100);
+    cur.r = rgb[0]; cur.g = rgb[1]; cur.b = rgb[2];
+    sync(opts || {});
+  }
+
+  function setFromRGB(r, g, b, opts) {
+    r = clamp255(r); g = clamp255(g); b = clamp255(b);
+    var hsv = rgbToHsv(r, g, b);
+    // 灰阶没有色相，保留原值，避免指针乱跳
+    if (hsv[1] > 1e-4) cur.h = hsv[0];
+    cur.s = hsv[1] * 100;
+    cur.v = hsv[2] * 100;
+    cur.r = r; cur.g = g; cur.b = b;
+    sync(opts);
+  }
+
+  function hsvParts() {
+    var h = Math.round(cur.h);
+    if (h >= 360) h -= 360;
+    return { h: h, s: Math.round(cur.s), v: Math.round(cur.v) };
+  }
+
+  /* ---------- UI 同步 ---------- */
+  function hexOf(r, g, b) { return '#' + pad2(r) + pad2(g) + pad2(b); }
+
+  function sync(opts) {
+    opts = opts || {};
+    var hex = hexOf(cur.r, cur.g, cur.b);
+    var ass = assCode(cur.r, cur.g, cur.b);
+
+    els.swatch.style.background = 'rgb(' + cur.r + ',' + cur.g + ',' + cur.b + ')';
+    els.pvHex.textContent = hex;
+    els.pvSub.textContent = 'rgb(' + cur.r + ', ' + cur.g + ', ' + cur.b + ')';
+    var parts = hsvParts();
+    if (document.activeElement !== els.hueInput) els.hueInput.value = String(parts.h);
+    if (document.activeElement !== els.satInput) els.satInput.value = String(parts.s);
+    if (document.activeElement !== els.valInput) els.valInput.value = String(parts.v);
+
+    els.assVal.textContent = ass;
+
+    if (opts.copy) doCopy(ass, null);
+
+    render();
+  }
+
+  /* ---------- 复制 ---------- */
+  var toastTimer = 0;
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.classList.remove('show'); }, 1600);
+  }
+
+  function doCopy(text, row) {
+    var flash = function (ok) {
+      if (row) {
+        row.classList.add('flash');
+        setTimeout(function () { row.classList.remove('flash'); }, 380);
+      }
+      toast(ok ? '已复制 ' + text : '复制被拦截：点一下代码行，或按 C 再复制');
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { flash(true); }, function () { fallback(text, flash); });
+    } else {
+      fallback(text, flash);
+    }
+  }
+
+  function fallback(text, done) {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    done(ok);
+  }
+
+  /* ---------- 吸管 ---------- */
+  function pick() {
+    if (!('EyeDropper' in window)) {
+      toast('此浏览器不支持屏幕吸管，请用 Chrome / Edge 95+，或直接粘贴色值');
+      return;
+    }
+    try {
+      new window.EyeDropper().open().then(function (res) {
+        var c = parseAny(res.sRGBHex);
+        if (!c) return;
+        try { window.focus(); } catch (e) {}
+        setFromRGB(c.r, c.g, c.b, { copy: els.autoCopy.checked });
+      }, function () { /* 用户取消 */ });
+    } catch (e) {
+      toast('吸管启动失败：' + e.message);
+    }
+  }
+
+  /* ---------- 绘制 ---------- */
+  // 静态色相条：上端 0°（红），下端 360°
+  function buildHueBar() {
+    var off = document.createElement('canvas');
+    off.width = Math.round(BARW * DPR);
+    off.height = Math.round(H * DPR);
+    var c = off.getContext('2d');
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    for (var i = 0; i < 360; i += 2) {
+      c.fillStyle = 'hsl(' + i + ',100%,50%)';
+      c.fillRect(0, (H * i) / 360, BARW, (H * 2) / 360 + 1);
+    }
+    return off;
+  }
+
+  function dot(x, y, r, fill) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y, r + 2.4, 0, Math.PI * 2);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    ctx.stroke();
+  }
+
+  // HSV 平面：横轴饱和度，纵轴明度（顶亮底黑），色相由右侧竖条决定
+  function drawSV() {
+    ctx.fillStyle = 'hsl(' + cur.h + ',100%,50%)';
+    ctx.fillRect(0, 0, SQW, H);
+
+    var g = ctx.createLinearGradient(0, 0, SQW, 0);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, SQW, H);
+
+    g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, SQW, H);
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+
+    drawSV();
+
+    if (hueBar) ctx.drawImage(hueBar, BARX, 0, BARW, H);
+
+    // 方块指针：横坐标 = S，纵坐标 = 1-V（贴边时留出圆点半径）
+    var mx = clamp(cur.s / 100 * SQW, 7, SQW - 7);
+    var my = clamp((1 - cur.v / 100) * H, 7, H - 7);
+    dot(mx, my, 7, 'rgb(' + cur.r + ',' + cur.g + ',' + cur.b + ')');
+
+    // 色相条指针
+    var y = clamp((cur.h / 360) * H, 2.5, H - 2.5);
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.fillRect(BARX - 5, y - 2, BARW + 10, 4);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    ctx.strokeRect(BARX - 5.5, y - 2.5, BARW + 11, 5);
+    ctx.restore();
+  }
+
+  /* ---------- 色盘交互 ---------- */
+  function localPoint(e) {
+    var r = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (W / r.width),
+      y: (e.clientY - r.top) * (H / r.height)
+    };
+  }
+
+  function updateHue(p) {
+    var h = clamp(p.y / H, 0, 1) * 360;
+    if (h >= 360) h = 359.5;
+    applyHSV(h, cur.s, cur.v);   // 只改色相，S/V 原样保留
+  }
+
+  function updateSV(p) {
+    var s = clamp(p.x / SQW, 0, 1) * 100;
+    var v = clamp(1 - p.y / H, 0, 1) * 100;
+    applyHSV(cur.h, s, v);
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    var p = localPoint(e);
+    if (p.x >= BARX - 8) {
+      dragging = 'h';
+    } else {
+      dragging = 'sv';
+    }
+    canvas.setPointerCapture(e.pointerId);
+    if (dragging === 'h') updateHue(p); else updateSV(p);
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var p = localPoint(e);
+    if (dragging === 'h') updateHue(p); else updateSV(p);
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = null;
+    if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+      canvas.releasePointerCapture(e.pointerId);
+    }
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  /* ---------- 事件绑定 ---------- */
+  /* H / S / L 数字框：点击输入，按住上下拖动调整 */
+  function bindScrubber(input, max, pxPerUnit, api) {
+    var active = false, moved = false, startY = 0, startVal = 0;
+
+    input.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();              // 先阻止选字；松手时如果没拖动再手动聚焦
+      active = true; moved = false;
+      startY = e.clientY;
+      startVal = api.get();
+      try { input.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    input.addEventListener('pointermove', function (e) {
+      if (!active) return;
+      var dy = e.clientY - startY;
+      if (!moved && Math.abs(dy) < 3) return;
+      if (!moved) { moved = true; input.classList.add('scrubbing'); }
+      api.set(clamp(Math.round(startVal - dy / pxPerUnit), 0, max));
+      e.preventDefault();
+    });
+
+    function stop(e) {
+      if (!active) return;
+      active = false;
+      input.classList.remove('scrubbing');
+      try { input.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (!moved) { try { input.focus(); input.select(); } catch (err) {} }
+    }
+    input.addEventListener('pointerup', stop);
+    input.addEventListener('pointercancel', stop);
+
+    input.addEventListener('focus', function () {
+      try { input.select(); } catch (err) {}
+    });
+
+    input.addEventListener('input', function () {
+      var digits = input.value.replace(/\D/g, '').slice(0, 3);
+      if (digits !== input.value) input.value = digits;
+      if (digits === '') return;
+      api.set(clamp(parseInt(digits, 10), 0, max));
+    });
+
+    input.addEventListener('blur', function () {
+      input.value = String(api.get());
+    });
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { input.blur(); return; }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        var step = (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 10 : 1);
+        api.set(clamp(api.get() + step, 0, max));
+        try { input.select(); } catch (err) {}
+      }
+    });
+  }
+
+  bindScrubber(els.hueInput, 359, 1, {
+    get: function () { return hsvParts().h; },
+    set: function (v) { applyHSV(v, cur.s, cur.v); }
+  });
+  bindScrubber(els.satInput, 100, 2, {
+    get: function () { return hsvParts().s; },
+    set: function (v) { applyHSV(cur.h, v, cur.v); }
+  });
+  bindScrubber(els.valInput, 100, 2, {
+    get: function () { return hsvParts().v; },
+    set: function (v) { applyHSV(cur.h, cur.s, v); }
+  });
+
+  els.pickBtn.addEventListener('click', pick);
+
+  els.rows.addEventListener('click', function (e) {
+    var row = e.target.closest ? e.target.closest('.code-row') : null;
+    if (!row) return;
+    doCopy(assCode(cur.r, cur.g, cur.b), row);
+  });
+
+  els.hexInput.addEventListener('input', function () {
+    var c = parseAny(els.hexInput.value);
+    if (c) setFromRGB(c.r, c.g, c.b);
+  });
+  els.hexInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') els.hexInput.blur();
+  });
+  els.hexInput.addEventListener('focus', function () {
+    try { els.hexInput.select(); } catch (e) {}
+  });
+  els.hexInput.addEventListener('blur', function () {
+    // 这个框只用来粘贴/输入，不重复显示当前颜色
+    els.hexInput.value = '';
+  });
+
+  document.addEventListener('paste', function (e) {
+    var t = e.target;
+    if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
+    var text = (e.clipboardData || window.clipboardData).getData('text');
+    var c = parseAny(text);
+    if (c) {
+      e.preventDefault();
+      setFromRGB(c.r, c.g, c.b);
+      toast('已读取 ' + hexOf(c.r, c.g, c.b));
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    if (e.key === 's' || e.key === 'S') { e.preventDefault(); pick(); return; }
+    if (e.key === 'c' || e.key === 'C') {
+      e.preventDefault();
+      doCopy(assCode(cur.r, cur.g, cur.b), null);
+    }
+  });
+
+  els.autoCopy.addEventListener('change', saveCfg);
+
+  function saveCfg() {
+    try {
+      localStorage.setItem(LS_CFG, JSON.stringify({ autoCopy: els.autoCopy.checked }));
+    } catch (e) {}
+  }
+
+  /* ---------- 关于 ---------- */
+  function openAbout() {
+    els.about.hidden = false;
+    try { els.aboutClose.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeAbout() { els.about.hidden = true; }
+
+  els.aboutBtn.addEventListener('click', openAbout);
+  els.aboutClose.addEventListener('click', closeAbout);
+  els.about.addEventListener('click', function (e) {
+    if (e.target === els.about) closeAbout();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && els.about && !els.about.hidden) closeAbout();
+  });
+
+  /* ---------- 自检 ---------- */
+  function selfTest() {
+    var fails = [];
+    function eq(a, b, label) { if (String(a) !== String(b)) fails.push(label + ': ' + a + ' != ' + b); }
+
+    eq(assCode(255, 0, 0), 'H0000FF', 'ass H form red');
+    eq(assCode(0, 0, 255), 'HFF0000', 'ass H form blue');
+    eq(assCode(18, 52, 86), 'H563412', 'ass H form is BGR');
+
+    eq(hsvToRgb(0, 1, 1).join(','), '255,0,0', 'hsv red');
+    eq(hsvToRgb(120, 1, 1).join(','), '0,255,0', 'hsv green');
+    eq(hsvToRgb(240, 1, 1).join(','), '0,0,255', 'hsv blue');
+    var back = rgbToHsv(87, 169, 255);
+    eq(Math.round(back[0]) % 360, 211, 'hsv hue of #57A9FF');
+    eq(Math.round(back[1] * 100), 66, 'hsv sat of #57A9FF');
+    eq(Math.round(back[2] * 100), 100, 'hsv value of #57A9FF');
+
+    var p1 = parseAny('&H0000FF&');
+    eq(p1 && [p1.r, p1.g, p1.b].join(','), '255,0,0', 'parse ass inline');
+    var p2 = parseAny('&H00FF0000');
+    eq(p2 && [p2.r, p2.g, p2.b].join(','), '0,0,255', 'parse ass style blue');
+    var p3 = parseAny('#12AB34');
+    eq(p3 && [p3.r, p3.g, p3.b].join(','), '18,171,52', 'parse html');
+    var p4 = parseAny('18, 52, 86');
+    eq(p4 && [p4.r, p4.g, p4.b].join(','), '18,52,86', 'parse rgb text');
+    var p5 = parseAny('#abc');
+    eq(p5 && [p5.r, p5.g, p5.b].join(','), '170,187,204', 'parse short hex');
+    return fails;
+  }
+
+  /* ---------- 初始化 ---------- */
+  function init() {
+    DPR = window.devicePixelRatio || 1;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    hueBar = buildHueBar();
+
+    try {
+      var cfg = JSON.parse(localStorage.getItem(LS_CFG) || '{}');
+      if (cfg && typeof cfg.autoCopy === 'boolean') els.autoCopy.checked = cfg.autoCopy;
+    } catch (e) {}
+
+    setFromRGB(cur.r, cur.g, cur.b);
+    if (location.hash === '#about') openAbout();
+
+    var fails = selfTest();
+    document.documentElement.setAttribute('data-selftest', fails.length ? 'fail' : 'ok');
+    if (fails.length) console.error('[selftest]', fails);
+    else console.log('[selftest] ok');
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
