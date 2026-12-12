@@ -1,5 +1,30 @@
 # ASS 取色器
 
+给 Aegisub / ASS 字幕调色用的屏幕取色器，吸完色直接给出 ASS 能用的 `HBBGGRR`。
+
+## 功能
+
+- 原生放大镜吸管：全屏压暗、放大圆跟随鼠标，取色后自动复制
+- 直接输出 `HBBGGRR`（BGR 顺序），点一下复制
+- HSV 色块 / 数字框 / 色相条联动，只改一个分量时另外两个不变
+- 粘贴解析：`#RRGGBB`、`&HBBGGRR`、`#RGB`、`rgb(87,169,255)`、`87, 169, 255` 都认
+- 和「头像工坊」联动：`--pick` 参数可从抠图工具里唤起吸管
+
+## 安装
+
+- **用现成的**：从 [Releases](https://github.com/BTTLimit/ASSColorPicker/releases) 下载便携包，解压双击 `ASSColorPicker.exe`（自带启动器，不写注册表）。
+- **只用网页**：打开[在线版](https://bttlimit.github.io/ASSColorPicker/)，浏览器里也能用（吸管走 Chrome / Edge 的 EyeDropper）。
+- **从源码构建**：`build.ps1` 用系统自带 `csc.exe` 编启动器，不需要装 SDK。
+
+## 使用
+
+- 双击 exe 打开取色器窗口，点「吸管取色」后到屏幕上点任意像素。
+- 取到的颜色直接显示在 ASS 栏，按 `C` 复制；按 `S` 重新吸色；`Ctrl+V` 可粘贴色值反查。
+- 设置存在 `%LOCALAPPDATA%\ASSColorPicker\profile`，删掉即恢复默认。
+
+<details>
+<summary>详细说明（原有内容）</summary>
+
 给 Aegisub / ASS 字幕调色用的屏幕取色器，输出 `HBBGGRR`（BGR 顺序，不带 `&H` 前后缀）。
 
 v1.9.6 起是一个便携小应用：**C# 启动器 + 本机控制通道 + 原生放大镜**，并和「头像工坊」做了完整联动（见下文）。
@@ -170,3 +195,5 @@ docs/                    README 截图
 ## 许可
 
 MIT，见 [LICENSE](LICENSE)。
+
+</details>
