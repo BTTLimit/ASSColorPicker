@@ -111,6 +111,20 @@
   .modal-box code{color:#cdd6e3;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
   .modal-actions{display:flex;justify-content:flex-end;margin-top:12px}
 
+  .mag-row{display:flex;align-items:center;gap:14px;margin:12px 0}
+  .mag-k{width:44px;flex:none;font-size:11.5px;color:#aab4c4;font-weight:600}
+  .dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,32px);gap:4px}
+  .dpad button{border:1px solid var(--line);background:#12161d;color:#8b95a7;border-radius:8px;cursor:pointer;
+    font:12px system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;transition:.12s;padding:0}
+  .dpad button:hover{border-color:#3a4456;color:var(--txt)}
+  .dpad button.on{background:#1f4f86;border-color:#4da3ff;color:#fff}
+  .dpad .mid{display:flex;align-items:center;justify-content:center;font-size:10px;color:#66707f}
+  .mag-slider{flex:1;min-width:120px;accent-color:#4da3ff}
+  .mag-out{width:64px;text-align:right;font:12px ui-monospace,Consolas,monospace;color:#cdd6e3}
+  .mag-check{display:flex;align-items:center;gap:8px;font-size:12px;color:#98a2b2;margin:10px 0 0;cursor:pointer;user-select:none}
+  .mag-check input{width:15px;height:15px;accent-color:#4da3ff}
+  .mag-note{margin:10px 0 0;font-size:11.5px;color:#7f8a9b;line-height:1.6}
+
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);
     background:#1f2836;border:1px solid #33415a;color:#e8ebf1;padding:10px 16px;border-radius:11px;
     font-size:13px;opacity:0;pointer-events:none;transition:.22s;box-shadow:0 14px 34px -14px #000;z-index:9;
@@ -133,6 +147,7 @@
         <i aria-hidden="true"></i>
         自动复制
       </label>
+      <button class="btn ghost" type="button" id="magBtn">放大镜</button>
       <button class="btn ghost" type="button" id="aboutBtn">关于</button>
     </div>
   </header>
@@ -151,7 +166,7 @@
             <div class="pv-hex" id="pvHex">#000000</div>
             <div class="pv-sub" id="pvSub">rgb(0, 0, 0)</div>
           </div>
-          <button class="btn primary" id="pickBtn" type="button">
+          <button class="btn primary" id="pickBtn" type="button" title="新版放大镜吸管：圆心可偏移、方向键移动、+/- 调倍数">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14.5 4.5a2.12 2.12 0 0 1 3 3L9 16l-4 1 1-4Z"/><path d="M13 6l5 5"/>
@@ -195,21 +210,43 @@
 
 <div class="modal" id="about" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
-    <h2 id="aboutTitle">关于 <span>v1.4 · 离线单文件</span></h2>
-    <p class="modal-lede">屏幕吸色 → ASS 代码 → 自动复制。（吸管需 Chrome / Edge 95+，可跨软件取色）</p>
+    <h2 id="aboutTitle">关于 <span>v1.9.6 · 便携版</span></h2>
+    <p class="modal-lede">屏幕吸色 → ASS 代码 → 自动复制。（吸管取色直接调用新版放大镜；方向和距离在「放大镜」里设置。没开弹窗时按 Esc 会连同头像工坊一起关闭）</p>
     <dl>
       <dt>颜色格式</dt>
       <dd>ASS 颜色是 <b>BGR</b> 顺序（不是 RGB），已自动转换。ASS 栏给 6 位 <code>BBGGRR</code>；
         行内标签 = <code>&amp;H</code> + 这 6 位 + <code>&amp;</code>，例如 <code>&amp;HFFA957&amp;</code>。
         透明度用 <code>\1a&amp;HAA&amp;</code> 单独控制，<code>00</code> 不透明。</dd>
       <dt>快捷键</dt>
-      <dd><code>S</code> 吸管　<code>C</code> 复制 ASS 代码　<code>Ctrl+V</code> 粘贴色值</dd>
+      <dd><code>S</code> 吸管　<code>C</code> 复制 ASS 代码　<code>Ctrl+V</code> 粘贴色值</dd><dt>放大镜吸管</dt><dd>点「吸管取色」或按 <code>S</code> 直接打开同目录的原生放大镜。圆心在鼠标的左上/右上/左下/右下四个方向之一，距离可在「放大镜」里调；放大镜超出屏幕时会自动换到屏幕内的一侧（按越界的轴翻转，可关）。取色时 <code>↑/↓</code> 调距离、<code>←/→</code> 换方向、<code>+</code>/<code>-</code> 调倍数；左键取色，右键/Esc 取消，120 秒无操作自动取消。取色时自动隐藏本窗口、头像工坊和命令行，退出后恢复。直接双击 html 用浏览器打开时，会退回浏览器自带吸管。</dd>
       <dt>数据</dt>
       <dd>设置存在浏览器本地；便携版在 <code>%LOCALAPPDATA%\ASSColorPicker</code>，删掉即恢复默认。</dd>
     </dl>
     <div class="modal-actions">
       <button class="btn ghost" type="button" id="aboutClose">关闭</button>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="magModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="magTitle">
+    <h2 id="magTitle">放大镜设置 <span>取色时圆心相对鼠标的位置</span></h2>
+    <div class="mag-row">
+      <span class="mag-k">方向</span>
+      <div class="dpad" id="dpad">
+        <button type="button" data-dir="tl" title="圆心在鼠标左上">左上</button><span></span><button type="button" data-dir="tr" title="圆心在鼠标右上">右上</button>
+        <span></span><span class="mid">鼠标</span><span></span>
+        <button type="button" data-dir="bl" title="圆心在鼠标左下">左下</button><span></span><button type="button" data-dir="br" title="圆心在鼠标右下">右下</button>
+      </div>
+    </div>
+    <div class="mag-row">
+      <span class="mag-k">距离</span>
+      <input type="range" class="mag-slider" id="magDist" min="24" max="600" step="2" value="90">
+      <output class="mag-out" id="magDistOut">90 px</output>
+    </div>
+    <label class="mag-check"><input type="checkbox" id="magAuto" checked> 放大镜超出屏幕时，自动换到屏幕内的一侧</label>
+    <p class="mag-note">方向 = 放大镜圆心在鼠标的哪一侧；距离 = 圆心到鼠标的像素距离。超出屏幕时按越界的那条轴翻到屏幕内的一侧。取色时 <b>↑/↓</b> 调距离、<b>←/→</b> 换方向、<b>+/-</b> 调倍数，改动会自动保存。</p>
+    <div class="modal-actions"><button class="btn ghost" type="button" id="magClose">关闭</button></div>
   </div>
 </div>
 
@@ -239,7 +276,9 @@
     pickBtn: $('pickBtn'), autoCopy: $('autoCopy'), assVal: $('assVal'),
     hexInput: $('hexInput'), rows: $('rows'), toast: $('toast'),
     hueInput: $('hueInput'), satInput: $('satInput'), valInput: $('valInput'),
-    aboutBtn: $('aboutBtn'), about: $('about'), aboutClose: $('aboutClose')
+    aboutBtn: $('aboutBtn'), about: $('about'), aboutClose: $('aboutClose'),
+    magBtn: $('magBtn'), magModal: $('magModal'), magClose: $('magClose'),
+    dpad: $('dpad'), magDist: $('magDist'), magDistOut: $('magDistOut'), magAuto: $('magAuto')
   };
 
   /* ---------- 颜色换算 ---------- */
@@ -382,6 +421,13 @@
     render();
   }
 
+  /* ---------- 自动复制（v1.5）---------- */
+  function autoCopyAss() {
+    try {
+      doCopy(assCode(cur.r, cur.g, cur.b), null, true);
+    } catch (err) {}
+  }
+
   /* ---------- 复制 ---------- */
   var toastTimer = 0;
   function toast(msg) {
@@ -391,13 +437,13 @@
     toastTimer = setTimeout(function () { els.toast.classList.remove('show'); }, 1600);
   }
 
-  function doCopy(text, row) {
+  function doCopy(text, row, quiet) {
     var flash = function (ok) {
       if (row) {
         row.classList.add('flash');
         setTimeout(function () { row.classList.remove('flash'); }, 380);
       }
-      toast(ok ? '已复制 ' + text : '复制被拦截：点一下代码行，或按 C 再复制');
+      if (!quiet) { toast(ok ? '已复制: ' + text : '复制被拦截：点一下代码行，或按 C 再复制'); }
     };
 
     if (navigator.clipboard && window.isSecureContext) {
@@ -423,8 +469,93 @@
     done(ok);
   }
 
-  /* ---------- 吸管 ---------- */
+  /* ---------- 放大镜设置（v1.8）---------- */
+  var MAG_KEY = 'ass-picker-mag-v1';
+  var mag = { direction: 'br', distance: 90, autoFlip: true };
+
+  function renderMag() {
+    var btns = els.dpad.querySelectorAll('button[data-dir]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('on', btns[i].getAttribute('data-dir') === mag.direction);
+    }
+    els.magDist.value = String(mag.distance);
+    els.magDistOut.textContent = mag.distance + ' px';
+    els.magAuto.checked = !!mag.autoFlip;
+  }
+
+  function applyMag(s) {
+    if (!s) return;
+    if (s.direction === 'tl' || s.direction === 'tr' || s.direction === 'bl' || s.direction === 'br') mag.direction = s.direction;
+    var d = parseInt(s.distance, 10);
+    if (d >= 24 && d <= 600) mag.distance = d;
+    mag.autoFlip = s.autoFlip !== false;
+    renderMag();
+  }
+
+  function loadMag() {
+    if (PICK_TOKEN) {
+      fetch('/api/settings', { cache: 'no-store', headers: { 'X-Token': PICK_TOKEN } })
+        .then(function (r) { return r.json(); })
+        .then(function (s) { if (s && s.ok) applyMag(s); })
+        .catch(function () {});
+      return;
+    }
+    try {
+      var s = JSON.parse(localStorage.getItem(MAG_KEY) || 'null');
+      if (s) applyMag(s);
+    } catch (e) {}
+  }
+
+  function saveMag() {
+    renderMag();
+    try { localStorage.setItem(MAG_KEY, JSON.stringify(mag)); } catch (e) {}
+    if (!PICK_TOKEN) { toast('设置已记录；用 ASSColorPicker.exe 启动时才会作用到放大镜'); return; }
+    fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'X-Token': PICK_TOKEN },
+      body: JSON.stringify({ direction: mag.direction, distance: mag.distance, autoFlip: mag.autoFlip })
+    }).then(function (r) { return r.json(); })
+      .then(function (s) {
+        if (s && s.ok) applyMag(s);
+        else toast('放大镜设置保存失败');
+      })
+      .catch(function () { toast('放大镜设置保存失败：本地服务没响应'); });
+  }
+
+  /* ---------- 吸管 ----------
+     v1.7：由启动器（ASSColorPicker.exe）在本机开一个控制通道，吸管按钮请求它
+     拉起同目录的原生放大镜 MagnifierPicker.ps1；直接双击 html 打开时退回浏览器吸管。 */
+  var PICK_TOKEN = (location.protocol === 'http:' && window.__ASS_PICK_TOKEN) ? window.__ASS_PICK_TOKEN : '';
+  var picking = false;
+
+  function nativePick() {
+    if (picking) { toast('放大镜正在运行'); return; }
+    picking = true;
+    toast('正在启动放大镜…');
+    fetch('/api/pick', { method: 'POST', headers: { 'X-Token': PICK_TOKEN } })
+      .then(function (r) {
+        if (r.status === 409) return { ok: false, busy: true };
+        return r.json();
+      })
+      .then(function (res) {
+        try { window.focus(); } catch (e) {}
+        if (!res || !res.ok) {
+          if (res && res.busy) toast('放大镜已经在运行了');
+          else if (res && res.timeout) toast('取色超时，已取消');
+          else if (res && res.canceled) toast('已取消取色');
+          else toast('放大镜启动失败');
+          return;
+        }
+        setFromRGB(res.r, res.g, res.b, { copy: els.autoCopy.checked });
+        toast('已取色 ' + res.hex + ' · ' + res.ass);
+        loadMag();
+      })
+      .catch(function () { toast('放大镜启动失败：本地控制通道没响应'); })
+      .then(function () { picking = false; });
+  }
+
   function pick() {
+    if (PICK_TOKEN) { nativePick(); return; }
     if (!('EyeDropper' in window)) {
       toast('此浏览器不支持屏幕吸管，请用 Chrome / Edge 95+，或直接粘贴色值');
       return;
@@ -559,6 +690,7 @@
     }
   }
   canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointerup', autoCopyAss);   /* v1.5: 松手自动复制当前颜色 */
   canvas.addEventListener('pointercancel', endDrag);
 
   /* ---------- 事件绑定 ---------- */
@@ -590,6 +722,7 @@
       input.classList.remove('scrubbing');
       try { input.releasePointerCapture(e.pointerId); } catch (err) {}
       if (!moved) { try { input.focus(); input.select(); } catch (err) {} }
+      else { autoCopyAss(); }                                  /* v1.5: 拖完自动复制 */
     }
     input.addEventListener('pointerup', stop);
     input.addEventListener('pointercancel', stop);
@@ -699,9 +832,65 @@
   els.about.addEventListener('click', function (e) {
     if (e.target === els.about) closeAbout();
   });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && els.about && !els.about.hidden) closeAbout();
+
+  /* ---------- 放大镜设置面板 ---------- */
+  els.magBtn.addEventListener('click', function () {
+    loadMag();
+    els.magModal.hidden = false;
+    try { els.magClose.focus({ preventScroll: true }); } catch (e) {}
   });
+  els.magClose.addEventListener('click', function () { els.magModal.hidden = true; });
+  els.magModal.addEventListener('click', function (e) {
+    if (e.target === els.magModal) els.magModal.hidden = true;
+  });
+  els.dpad.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-dir]') : null;
+    if (!b) return;
+    mag.direction = b.getAttribute('data-dir');
+    saveMag();
+  });
+  els.magDist.addEventListener('input', function () {
+    mag.distance = parseInt(els.magDist.value, 10) || 90;
+    els.magDistOut.textContent = mag.distance + ' px';
+  });
+  els.magDist.addEventListener('change', saveMag);
+  els.magAuto.addEventListener('change', function () {
+    mag.autoFlip = els.magAuto.checked;
+    saveMag();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (els.about && !els.about.hidden) { closeAbout(); return; }
+    if (els.magModal && !els.magModal.hidden) { els.magModal.hidden = true; return; }
+    // 没开弹窗时：连同头像工坊一起关掉
+    if (PICK_TOKEN) {
+      try {
+        fetch('/api/close-all', { method: 'POST', headers: { 'X-Token': PICK_TOKEN } }).catch(function () {});
+      } catch (err) {}
+    }
+  });
+
+  /* ---------- 本地控制通道：心跳保活 + 关窗口时通知启动器退出 ---------- */
+  function startChannel() {
+    if (!PICK_TOKEN) return;
+    var ping = function () {
+      try { fetch('/api/ping', { cache: 'no-store' }).then(function () {}, function () {}); } catch (e) {}
+    };
+    ping();
+    setInterval(ping, 8000);
+    // 头像工坊点「取色器吸色」时，通过本机通道请求开一次吸管（即使取色器已经在运行）
+    setInterval(function () {
+      try {
+        fetch('/api/poll-pick', { cache: 'no-store', headers: { 'X-Token': PICK_TOKEN } })
+          .then(function (r) { return r.json(); })
+          .then(function (s) { if (s && s.pick) nativePick(); })
+          .catch(function () {});
+      } catch (e) {}
+    }, 1200);
+    window.addEventListener('pagehide', function () {
+      try { navigator.sendBeacon('/api/bye'); } catch (e) {}
+    });
+  }
 
   /* ---------- 自检 ---------- */
   function selfTest() {
@@ -749,6 +938,12 @@
 
     setFromRGB(cur.r, cur.g, cur.b);
     if (location.hash === '#about') openAbout();
+    if (location.hash === '#mag') els.magModal.hidden = false;
+    startChannel();
+    loadMag();
+    if (PICK_TOKEN && /[?&]pick=1(?:&|$)/.test(location.search)) {
+      setTimeout(function () { nativePick(); }, 350);
+    }
 
     var fails = selfTest();
     document.documentElement.setAttribute('data-selftest', fails.length ? 'fail' : 'ok');

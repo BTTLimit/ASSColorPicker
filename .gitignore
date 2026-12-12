@@ -1,6 +1,7 @@
-﻿# 编译产物（只放 Release）
+# 编译产物（只放 Release）
 *.exe
 *.zip
+dist/
 
 # 系统垃圾
 Thumbs.db
