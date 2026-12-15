@@ -9,7 +9,7 @@ $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) { $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework\v4.0.30319\csc.exe" }
 if (-not (Test-Path $csc)) { throw "csc.exe not found (.NET Framework 4.x required)" }
 
-& $csc /nologo /target:winexe /platform:anycpu /optimize+ /out:"$dist\ASSColorPicker.exe" "$root\src\Launcher.cs"
+& $csc /nologo /target:winexe /platform:anycpu /optimize+ /win32icon:"$root\icon.ico" /out:"$dist\ASSColorPicker.exe" "$root\src\Launcher.cs"
 if ($LASTEXITCODE -ne 0) { throw "Launcher build failed" }
 & $csc /nologo /target:winexe /platform:anycpu /optimize+ /r:System.Drawing.dll /r:System.Windows.Forms.dll /out:"$dist\MagnifierPicker.exe" "$root\src\Magnifier.cs"
 if ($LASTEXITCODE -ne 0) { throw "Magnifier build failed" }
