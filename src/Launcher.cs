@@ -12,9 +12,9 @@ using System.Threading;
 [assembly: System.Reflection.AssemblyTitle("ASS Color Picker")]
 [assembly: System.Reflection.AssemblyProduct("ASS Color Picker")]
 [assembly: System.Reflection.AssemblyCompany("ASSColorPicker")]
-[assembly: System.Reflection.AssemblyVersion("1.9.6.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.9.6.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.9.6")]
+[assembly: System.Reflection.AssemblyVersion("1.9.7.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.9.7.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.9.7")]
 
 namespace ASSColorPicker
 {
@@ -274,7 +274,7 @@ namespace ASSColorPicker
 
                     if (path == "/api/health")
                     {
-                        SendJson(ns, 200, "{\"ok\":true,\"app\":\"ass-picker\",\"version\":\"1.9.6\"}");
+                        SendJson(ns, 200, "{\"ok\":true,\"app\":\"ass-picker\",\"version\":\"1.9.7\"}");
                         return;
                     }
                     if (path == "/api/ping")

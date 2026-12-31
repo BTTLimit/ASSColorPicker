@@ -199,6 +199,9 @@
             <button class="code-row" type="button" data-fmt="ass">
               <span class="lbl">ASS</span><code class="val" id="assVal">—</code><span class="cp">复制</span>
             </button>
+            <button class="code-row" type="button" data-fmt="hex">
+              <span class="lbl">HEX</span><code class="val" id="hexVal">—</code><span class="cp">复制</span>
+            </button>
           </div>
           <input id="hexInput" spellcheck="false" autocomplete="off"
                  placeholder="粘贴色值：#RRGGBB / &amp;HBBGGRR / rgb(…)">
@@ -210,15 +213,15 @@
 
 <div class="modal" id="about" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
-    <h2 id="aboutTitle">关于 <span>v1.9.6 · 便携版</span></h2>
+    <h2 id="aboutTitle">关于 <span>v1.9.7 · 便携版</span></h2>
     <p class="modal-lede">屏幕吸色 → ASS 代码 → 自动复制。（吸管取色直接调用新版放大镜；方向和距离在「放大镜」里设置。没开弹窗时按 Esc 会连同头像工坊一起关闭）</p>
     <dl>
       <dt>颜色格式</dt>
       <dd>ASS 颜色是 <b>BGR</b> 顺序（不是 RGB），已自动转换。ASS 栏给 6 位 <code>BBGGRR</code>；
         行内标签 = <code>&amp;H</code> + 这 6 位 + <code>&amp;</code>，例如 <code>&amp;HFFA957&amp;</code>。
-        透明度用 <code>\1a&amp;HAA&amp;</code> 单独控制，<code>00</code> 不透明。</dd>
+        透明度用 <code>\1a&amp;HAA&amp;</code> 单独控制，<code>00</code> 不透明。HEX 栏按常见 <code>#RRGGBB</code> 输出（RGB 顺序）。</dd>
       <dt>快捷键</dt>
-      <dd><code>S</code> 吸管　<code>C</code> 复制 ASS 代码　<code>Ctrl+V</code> 粘贴色值</dd><dt>放大镜吸管</dt><dd>点「吸管取色」或按 <code>S</code> 直接打开同目录的原生放大镜。圆心在鼠标的左上/右上/左下/右下四个方向之一，距离可在「放大镜」里调；放大镜超出屏幕时会自动换到屏幕内的一侧（按越界的轴翻转，可关）。取色时 <code>↑/↓</code> 调距离、<code>←/→</code> 换方向、<code>+</code>/<code>-</code> 调倍数；左键取色，右键/Esc 取消，120 秒无操作自动取消。取色时自动隐藏本窗口、头像工坊和命令行，退出后恢复。直接双击 html 用浏览器打开时，会退回浏览器自带吸管。</dd>
+      <dd><code>S</code> 吸管　<code>C</code> 复制 ASS 代码　<code>H</code> 复制 HEX　<code>Ctrl+V</code> 粘贴色值</dd><dt>放大镜吸管</dt><dd>点「吸管取色」或按 <code>S</code> 直接打开同目录的原生放大镜。圆心在鼠标的左上/右上/左下/右下四个方向之一，距离可在「放大镜」里调；放大镜超出屏幕时会自动换到屏幕内的一侧（按越界的轴翻转，可关）。取色时 <code>↑/↓</code> 调距离、<code>←/→</code> 换方向、<code>+</code>/<code>-</code> 调倍数；左键取色，右键/Esc 取消，120 秒无操作自动取消。取色时自动隐藏本窗口、头像工坊和命令行，退出后恢复。直接双击 html 用浏览器打开时，会退回浏览器自带吸管。</dd>
       <dt>数据</dt>
       <dd>设置存在浏览器本地；便携版在 <code>%LOCALAPPDATA%\ASSColorPicker</code>，删掉即恢复默认。</dd>
     </dl>
@@ -273,7 +276,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var els = {
     swatch: $('swatch'), pvHex: $('pvHex'), pvSub: $('pvSub'),
-    pickBtn: $('pickBtn'), autoCopy: $('autoCopy'), assVal: $('assVal'),
+    pickBtn: $('pickBtn'), autoCopy: $('autoCopy'), assVal: $('assVal'), hexVal: $('hexVal'),
     hexInput: $('hexInput'), rows: $('rows'), toast: $('toast'),
     hueInput: $('hueInput'), satInput: $('satInput'), valInput: $('valInput'),
     aboutBtn: $('aboutBtn'), about: $('about'), aboutClose: $('aboutClose'),
@@ -415,6 +418,7 @@
     if (document.activeElement !== els.valInput) els.valInput.value = String(parts.v);
 
     els.assVal.textContent = ass;
+    els.hexVal.textContent = hex;
 
     if (opts.copy) doCopy(ass, null);
 
@@ -771,7 +775,10 @@
   els.rows.addEventListener('click', function (e) {
     var row = e.target.closest ? e.target.closest('.code-row') : null;
     if (!row) return;
-    doCopy(assCode(cur.r, cur.g, cur.b), row);
+    var text = row.getAttribute('data-fmt') === 'hex'
+      ? hexOf(cur.r, cur.g, cur.b)
+      : assCode(cur.r, cur.g, cur.b);
+    doCopy(text, row);
   });
 
   els.hexInput.addEventListener('input', function () {
@@ -809,6 +816,12 @@
     if (e.key === 'c' || e.key === 'C') {
       e.preventDefault();
       doCopy(assCode(cur.r, cur.g, cur.b), null);
+      return;
+    }
+    if (e.key === 'h' || e.key === 'H') {
+      e.preventDefault();
+      var hexRow = els.rows.querySelector ? els.rows.querySelector('[data-fmt="hex"]') : null;
+      doCopy(hexOf(cur.r, cur.g, cur.b), hexRow);
     }
   });
 
@@ -900,6 +913,9 @@
     eq(assCode(255, 0, 0), 'H0000FF', 'ass H form red');
     eq(assCode(0, 0, 255), 'HFF0000', 'ass H form blue');
     eq(assCode(18, 52, 86), 'H563412', 'ass H form is BGR');
+
+    eq(hexOf(255, 0, 0), '#FF0000', 'hex red');
+    eq(hexOf(18, 52, 86), '#123456', 'hex uppercased and padded');
 
     eq(hsvToRgb(0, 1, 1).join(','), '255,0,0', 'hsv red');
     eq(hsvToRgb(120, 1, 1).join(','), '0,255,0', 'hsv green');

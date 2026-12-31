@@ -5,7 +5,7 @@
 ## 功能
 
 - 原生放大镜吸管：全屏压暗、放大圆跟随鼠标，取色后自动复制
-- 直接输出 `HBBGGRR`（BGR 顺序），点一下复制
+- 直接输出 `HBBGGRR`（BGR 顺序），另有 `#RRGGBB`（HEX）复制栏，点一下即可复制
 - HSV 色块 / 数字框 / 色相条联动，只改一个分量时另外两个不变
 - 粘贴解析：`#RRGGBB`、`&HBBGGRR`、`#RGB`、`rgb(87,169,255)`、`87, 169, 255` 都认
 - 和「头像工坊」联动：`--pick` 参数可从抠图工具里唤起吸管
@@ -19,7 +19,7 @@
 ## 使用
 
 - 双击 exe 打开取色器窗口，点「吸管取色」后到屏幕上点任意像素。
-- 取到的颜色直接显示在 ASS 栏，按 `C` 复制；按 `S` 重新吸色；`Ctrl+V` 可粘贴色值反查。
+- 取到的颜色直接显示在 ASS 和 HEX 栏：点一下或按 `C` 复制 ASS，点 HEX 栏或按 `H` 复制 `#RRGGBB`；按 `S` 重新吸色；`Ctrl+V` 可粘贴色值反查。
 - 设置存在 `%LOCALAPPDATA%\ASSColorPicker\profile`，删掉即恢复默认。
 
 ## 参与程度
@@ -62,7 +62,7 @@ v1.9.6 起是一个便携小应用：**C# 启动器 + 本机控制通道 + 原�
 
 ## 快速开始
 
-1. 到 [Releases](https://github.com/BTTLimit/ASSColorPicker/releases) 下载 `ASSColorPicker-v1.9.6.zip` 并解压。
+1. 到 [Releases](https://github.com/BTTLimit/ASSColorPicker/releases) 下载 `ASSColorPicker-v1.9.7.zip` 并解压。
 2. 双击 `ASSColorPicker.exe`。
 
 首次运行 Windows 可能提示「未知发布者」（未签名程序），点“运行”即可。
@@ -155,6 +155,7 @@ ASSColorPicker.exe --pick --keep-app # 未勾选，保留头像工坊本体
 | `+` / `-` | 放大倍数 |
 | `S` | 启动吸管 |
 | `C` | 复制 ASS 代码 |
+| `H` | 复制 HEX 颜色（`#RRGGBB`） |
 | `Ctrl+V` | 粘贴色值 |
 
 120 秒无操作自动取消。设置写在 `magnifier.ini`，改完下次生效。
@@ -167,7 +168,7 @@ ASSColorPicker.exe --pick --keep-app # 未勾选，保留头像工坊本体
 .\build.ps1
 ```
 
-产物在 `dist/`，并生成 `ASSColorPicker-v1.9.6.zip`。
+产物在 `dist/`，并生成 `ASSColorPicker-v1.9.7.zip`。
 
 手动编译：
 
@@ -192,6 +193,7 @@ docs/                    README 截图
 
 ## 版本
 
+- **v1.9.7** 新增 HEX 复制栏：显示 `#RRGGBB`，点击 HEX 栏或按 `H` 复制
 - **v1.9.6** 修复残留服务占端口导致点了吸色不出窗口；在线判断改为看取色器窗口是否存在
 - v1.9.5 修复探测响应分批到达时误判、重复开 47824 窗口
 - v1.9.4 头像工坊取消“隐藏本窗口”时 keep-app 只藏取色器
